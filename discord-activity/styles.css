@@ -128,6 +128,19 @@ code {
   letter-spacing: 0.02em;
 }
 
+.head-nav { display: flex; gap: 6px; }
+
+.head-nav a {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 7px 11px;
+  border-radius: 8px;
+}
+.head-nav a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+.head-nav a[aria-current="page"] { color: var(--ink); background: rgba(88, 101, 242, 0.18); }
+
 /* ── hero ───────────────────────────────────────────────────────── */
 
 .hero {
@@ -522,6 +535,7 @@ code {
   .import-actions .btn { flex: 1 1 auto; }
   .kpi-value { font-size: 1.4rem; }
   .head-note { display: none; }
+  .head-nav a { padding: 6px 8px; font-size: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

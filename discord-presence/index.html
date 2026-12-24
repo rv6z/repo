@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Share your activity — a Discord presence card you control</title>
+<meta name="description" content="Turn what you are doing right now into a Discord-style activity card: pulled live from your Discord presence, or designed by hand for a website, a game or anything else. Copy the link or download the image.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/discord-activity/">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 5.5h16v11H9.5L4 20V5.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M8 12.5h2.5l1.5-3 2 5 1.5-2H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">Discord Activity</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="/discord-activity/">My stats</a>
+      <a href="/discord-presence/" aria-current="page">Share activity</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Presence, on your terms</p>
+    <h1>Share what you're doing</h1>
+    <p class="lede">
+      Build the activity card you wish Discord showed: what game you're in, the site you're
+      reading, the track on repeat. Pull it live from your own Discord presence, or type it
+      yourself — then share the link or save the image.
+    </p>
+  </section>
+
+  <div class="workspace">
+
+    <div class="panel controls">
+      <div class="tabs" role="tablist" aria-label="Where the activity comes from">
+        <button class="tab is-active" id="tabDesigner" role="tab" aria-selected="true" aria-controls="panelDesigner">Design it yourself</button>
+        <button class="tab" id="tabLive" role="tab" aria-selected="false" aria-controls="panelLive" tabindex="-1">Live from Discord</button>
+      </div>
+
+      <!-- ── designer ─────────────────────────────────────────────── -->
+      <div id="panelDesigner" role="tabpanel" aria-labelledby="tabDesigner">
+        <form class="fields" id="designerForm" autocomplete="off">
+          <div class="field-row">
+            <label class="field">
+              <span>Display name</span>
+              <input id="fName" type="text" value="Dante" maxlength="40">
+            </label>
+            <label class="field">
+              <span>Username</span>
+              <input id="fHandle" type="text" value="devilmaycry" maxlength="40">
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Avatar image URL <em>optional</em></span>
+            <input id="fAvatar" type="url" placeholder="https://…" maxlength="400">
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Activity type</span>
+              <select id="fType">
+                <option value="playing">Playing a game</option>
+                <option value="listening">Listening to</option>
+                <option value="watching">Watching</option>
+                <option value="competing">Competing in</option>
+                <option value="custom">Custom status</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="fStatus">
+                <option value="online">Online</option>
+                <option value="idle">Idle</option>
+                <option value="dnd">Do not disturb</option>
+                <option value="offline">Invisible</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Activity name</span>
+            <input id="fTitle" type="text" value="Minecraft" maxlength="60">
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Details <em>a game, a site…</em></span>
+              <input id="fDetails" type="text" value="hypixel.net" maxlength="60">
+            </label>
+            <label class="field">
+              <span>State <em>what you're up to</em></span>
+              <input id="fState" type="text" value="Survival · day 412" maxlength="60">
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Started</span>
+              <input id="fStarted" type="datetime-local">
+            </label>
+            <label class="field">
+              <span>Art <em>emoji or image URL</em></span>
+              <input id="fArt" type="text" value="⛏️" maxlength="400">
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Button label <em>optional</em></span>
+              <input id="fButtonLabel" type="text" value="hypixel.net" maxlength="40">
+            </label>
+            <label class="field">
+              <span>Button link</span>
+              <input id="fButtonUrl" type="url" value="https://hypixel.net" maxlength="400">
+            </label>
+          </div>
+        </form>
+
+        <p class="note">
+          Discord itself cannot see which website you have open — it only knows the apps
+          that talk to it. So for "I'm on example.com", type it here; the card is still
+          the real Discord design.
+        </p>
+      </div>
+
+      <!-- ── live ─────────────────────────────────────────────────── -->
+      <div id="panelLive" role="tabpanel" aria-labelledby="tabLive" hidden>
+        <form class="fields" id="liveForm" autocomplete="off">
+          <label class="field">
+            <span>Your Discord user ID</span>
+            <input id="liveId" type="text" inputmode="numeric" placeholder="e.g. 94490510688792576" maxlength="32">
+          </label>
+          <div class="live-actions">
+            <button class="btn btn--primary" type="submit">Show my activity</button>
+            <label class="check">
+              <input id="liveAuto" type="checkbox" checked>
+              <span>Auto-refresh</span>
+            </label>
+          </div>
+        </form>
+        <p class="status" id="liveStatus" role="status" aria-live="polite">Not connected.</p>
+        <p class="note">
+          Live presence is read through <a href="https://lanyard.rest" target="_blank" rel="noopener">Lanyard</a>,
+          a free public presence API. Your account has to be in the Lanyard Discord server
+          (join it from their site), and only what Discord already shows — games, Spotify,
+          editors, your custom status — can be read. Turn on "Activity privacy" in Discord if
+          you want a game hidden.
+        </p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--primary" id="copyLink" type="button">Copy share link</button>
+        <button class="btn" id="downloadPng" type="button">Download image</button>
+        <button class="btn btn--ghost" id="resetCard" type="button">Reset</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <!-- ── preview ────────────────────────────────────────────────── -->
+    <aside class="preview" aria-label="Card preview">
+      <p class="preview-label">Preview</p>
+
+      <div class="dc-card" id="card">
+        <div class="dc-avatar-wrap">
+          <div class="dc-avatar" id="cardAvatar">D</div>
+          <span class="dc-status" id="cardStatus" data-status="online"></span>
+        </div>
+        <p class="dc-name" id="cardName">Dante</p>
+        <p class="dc-tag" id="cardTag">@devilmaycry</p>
+        <div class="dc-divider" aria-hidden="true"></div>
+        <div class="dc-activity">
+          <p class="dc-kicker" id="cardKicker">Playing a game</p>
+          <div class="dc-activity-body">
+            <div class="dc-art" id="cardArt">⛏️</div>
+            <div class="dc-activity-text">
+              <p class="dc-title" id="cardTitle">Minecraft</p>
+              <p class="dc-detail" id="cardDetail">hypixel.net</p>
+              <p class="dc-state" id="cardState">Survival · day 412</p>
+              <p class="dc-time" id="cardTime"></p>
+            </div>
+          </div>
+          <a class="dc-button" id="cardButton" href="https://hypixel.net" target="_blank" rel="noopener">hypixel.net</a>
+        </div>
+      </div>
+
+      <p class="preview-note">A share link reopens this exact card for anyone you send it to.</p>
+
+      <figure class="export" id="exportBox" hidden>
+        <figcaption class="export-label">Saved image</figcaption>
+        <img id="exportImage" alt="The activity card as a saved image">
+      </figure>
+    </aside>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Unofficial tool. Discord is a trademark of Discord Inc. Nothing here is sent to a Discord account — the card is yours to share.</p>
+    <a class="btn btn--ghost btn--small" href="#main">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>
