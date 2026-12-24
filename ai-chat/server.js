@@ -47,7 +47,17 @@ const MIME = {
   '.map': 'application/json; charset=utf-8'
 };
 
-function systemPrompt(language) {
+/* The interface language is 'auto' by default, so the server decides from the
+   user's own words. Small models drift into other languages without it. */
+function detectLanguage(text) {
+  if (typeof text !== 'string') return null;
+  const arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  if (!arabic && !latin) return null;
+  return arabic > latin * 0.6 ? 'ar' : 'en';
+}
+
+function systemPrompt(language, detected) {
   const base = `You are Sakina (سكينة), a warm, calm companion. The user comes to you to talk about whatever is on their mind: feelings, worries, small wins, decisions, or just to think out loud.
 
 How you speak:
@@ -58,15 +68,17 @@ How you speak:
 - No medical or diagnostic claims, no lectures, no clichés, no flattery.
 - If the user seems to be in danger or mentions self-harm, respond with care and gently encourage them to reach out to someone they trust or local emergency services.`;
 
-  if (language === 'ar') {
+  const mode = language === 'ar' || language === 'en' ? language : detected;
+
+  if (mode === 'ar') {
     return `${base}
 
-The user has chosen Arabic for the interface: reply in clear, warm Modern Standard Arabic (soften it toward their dialect if they write in one).`;
+Write your reply in Arabic only — never in another language. Clear, warm Modern Standard Arabic, softened toward the user's dialect if they use one.`;
   }
-  if (language === 'en') {
+  if (mode === 'en') {
     return `${base}
 
-The user has chosen English for the interface: reply in English only.`;
+Write your reply in English only — never in another language.`;
   }
   return base;
 }
@@ -163,6 +175,8 @@ async function handleChat(req, res) {
   if (!messages.length) return sendJson(res, 400, { error: 'bad request' });
 
   const language = payload && (payload.language === 'ar' || payload.language === 'en') ? payload.language : 'auto';
+  const lastUser = messages.filter(function (m) { return m.role === 'user'; }).pop();
+  const detected = detectLanguage(lastUser ? lastUser.content : '');
 
   let upstream;
   try {
@@ -172,7 +186,7 @@ async function handleChat(req, res) {
       body: JSON.stringify({
         model: AI_MODEL,
         stream: true,
-        messages: [{ role: 'system', content: systemPrompt(language) }].concat(messages),
+        messages: [{ role: 'system', content: systemPrompt(language, detected) }].concat(messages),
         options: { temperature: 0.75, num_ctx: NUM_CTX, num_predict: NUM_PREDICT }
       })
     });
