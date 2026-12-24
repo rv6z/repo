@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Discord Activity — your real numbers, read locally</title>
+<meta name="description" content="Turn your own Discord data export into real activity numbers: messages per month, busiest hours, servers, channels and streaks. Every file is read in your browser and never uploaded.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 5.5h16v11H9.5L4 20V5.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M8 12.5h2.5l1.5-3 2 5 1.5-2H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">Discord Activity</span>
+    </a>
+    <p class="head-note">Local only · nothing leaves this tab</p>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ───────────────────────── INTRO ───────────────────────── -->
+  <section class="hero wrap">
+    <p class="eyebrow">Your own data, not a demo</p>
+    <h1>What you actually do on Discord</h1>
+    <p class="lede">
+      Point this page at the <code>messages</code> folder from your official Discord data
+      package and it measures the real thing: how many messages you sent, which servers
+      and channels you live in, the hours you show up, your busiest days and your longest
+      streak. Every file is parsed here in your browser — nothing is uploaded anywhere.
+    </p>
+  </section>
+
+  <!-- ───────────────────────── IMPORT ───────────────────────── -->
+  <section class="wrap" id="import">
+    <div class="panel import-panel">
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="dropHint">
+        <svg class="dz-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M24 32V12m0 0-7 7m7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 30v5a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <p class="dz-title">Drop your <code>messages</code> folder here</p>
+        <p class="dz-hint" id="dropHint">or <span class="dz-link">browse for the CSV files</span> from your Discord export</p>
+      </div>
+
+      <div class="import-actions">
+        <button class="btn btn--primary" id="pickFolder" type="button">Choose messages folder</button>
+        <button class="btn" id="pickFiles" type="button">Choose CSV files</button>
+        <button class="btn btn--ghost" id="loadSample" type="button">Load sample data</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite">Nothing loaded yet.</p>
+
+      <details class="howto">
+        <summary>Where do I get this?</summary>
+        <ol>
+          <li>In Discord, open <strong>User Settings → Privacy &amp; Safety</strong> and choose <strong>Request all of my data</strong>.</li>
+          <li>Discord emails you a download link (usually within minutes, sometimes longer). Download and unzip it.</li>
+          <li>Come back here and drop the <code>messages</code> folder from that package — or select the files inside it.</li>
+        </ol>
+        <p class="howto-note">
+          The page reads <code>index.csv</code> for channel and server names and the
+          <code>c&lt;channel id&gt;.csv</code> files for your messages. Those are the only
+          columns it looks at: timestamp, contents and attachments.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── RESULTS ───────────────────────── -->
+  <section class="wrap results" id="results" hidden>
+    <h2 class="sr-only" id="resultsHeading" tabindex="-1">Your activity</h2>
+
+    <p class="headline" id="headline"></p>
+
+    <div class="kpis" id="kpis">
+      <div class="kpi"><p class="kpi-label">Messages</p><p class="kpi-value" id="kpiMessages">—</p><p class="kpi-note" id="kpiMessagesNote"></p></div>
+      <div class="kpi"><p class="kpi-label">Servers</p><p class="kpi-value" id="kpiServers">—</p><p class="kpi-note" id="kpiServersNote"></p></div>
+      <div class="kpi"><p class="kpi-label">Channels</p><p class="kpi-value" id="kpiChannels">—</p><p class="kpi-note" id="kpiChannelsNote"></p></div>
+      <div class="kpi"><p class="kpi-label">Busiest day</p><p class="kpi-value" id="kpiBusyDay">—</p><p class="kpi-note" id="kpiBusyDayNote"></p></div>
+      <div class="kpi"><p class="kpi-label">Longest streak</p><p class="kpi-value" id="kpiStreak">—</p><p class="kpi-note" id="kpiStreakNote"></p></div>
+      <div class="kpi"><p class="kpi-label">Busiest hour</p><p class="kpi-value" id="kpiHour">—</p><p class="kpi-note" id="kpiHourNote"></p></div>
+      <div class="kpi"><p class="kpi-label">Attachments</p><p class="kpi-value" id="kpiAttachments">—</p><p class="kpi-note" id="kpiAttachmentsNote"></p></div>
+      <div class="kpi"><p class="kpi-label">Avg message</p><p class="kpi-value" id="kpiLength">—</p><p class="kpi-note" id="kpiLengthNote"></p></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <h3>Messages per month</h3>
+        <p class="panel-note" id="monthsNote"></p>
+      </div>
+      <div class="scroll-x">
+        <div class="chart chart--months" id="monthChart"></div>
+      </div>
+    </div>
+
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <h3>When you show up</h3>
+        <p class="panel-note" id="hoursNote">Messages by hour of the day, in your local time.</p>
+      </div>
+      <div class="scroll-x">
+        <div class="chart chart--hours" id="hourChart"></div>
+      </div>
+    </div>
+
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <h3>Weekday × hour</h3>
+        <p class="panel-note">Darker means more messages. Hover a cell for the exact count.</p>
+      </div>
+      <div class="scroll-x">
+        <div class="heat" id="heatmap" role="img" aria-label="Activity by weekday and hour"></div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="panel chart-panel">
+        <div class="panel-head">
+          <h3>Top servers</h3>
+          <p class="panel-note">By messages sent.</p>
+        </div>
+        <ul class="ranked" id="serverList"></ul>
+      </div>
+      <div class="panel chart-panel">
+        <div class="panel-head">
+          <h3>Top channels</h3>
+          <p class="panel-note">Where you actually talk.</p>
+        </div>
+        <ul class="ranked" id="channelList"></ul>
+      </div>
+    </div>
+
+    <p class="fineprint">
+      Times are shown in your browser's timezone (<span id="tzName">local</span>); Discord
+      exports are timestamped in UTC. Counts come only from the files you loaded, so a
+      channel you have deleted or a server you left will only appear if Discord still
+      included it in your package.
+    </p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Unofficial tool. Discord is a trademark of Discord Inc. Your export is read in this tab and never sent to a server.</p>
+    <a class="btn btn--ghost btn--small" href="#main">Back to top ↑</a>
+  </div>
+</footer>
+
+<input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+<input id="fileInput" type="file" accept=".csv,text/csv" multiple hidden>
+
+<script src="script.js" defer></script>
+</body>
+</html>
